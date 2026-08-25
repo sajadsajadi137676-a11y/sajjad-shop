@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سوپرمارکت آنلاین سجاد</title>
+    <style>
+        * { box-sizing: border-box; font-family: Tahoma, sans-serif; margin: 0; padding: 0; }
+        body { background-color: #f4f6f8; color: #333; padding: 20px; }
+        header { background: linear-gradient(135deg, #1e293b, #0f172a); color: white; padding: 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .admin-btn { background-color: #3b82f6; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .admin-btn:hover { background-color: #2563eb; }
+        .admin-panel { display: none; background: #e2e8f0; padding: 15px; border-radius: 12px; margin-bottom: 20px; border: 2px solid #cbd5e1; }
+        .admin-panel h3 { margin-bottom: 10px; color: #1e293b; }
+        .form-group { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .form-group input, .form-group select { padding: 10px; border: 1px solid #94a3b8; border-radius: 6px; flex: 1; min-width: 150px; font-size: 14px; }
+        .save-product-btn { background-color: #10b981; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px; }
+        .save-product-btn:hover { background-color: #059669; }
+        .main-container { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 10px; }
+        .sidebar { flex: 1; min-width: 320px; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); height: fit-content; }
+        .cart-title { font-size: 18px; margin-bottom: 15px; font-weight: bold; }
+        .cart-empty { color: #9ca3af; text-align: center; margin: 20px 0; }
+        .cart-items { list-style: none; margin-bottom: 15px; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dashed #e5e7eb; font-size: 14px; }
+        .cart-actions { display: flex; align-items: center; gap: 8px; }
+        .action-btn { border: none; padding: 2px 8px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-plus { background-color: #10b981; color: white; }
+        .btn-minus { background-color: #f59e0b; color: white; }
+        .cart-summary { margin-top: 15px; border-top: 2px solid #f3f4f6; padding-top: 15px; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 10px; }
+        .checkout-btn { width: 100%; background-color: #10b981; color: white; border: none; padding: 12px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .checkout-btn:hover { background-color: #059669; }
+        .products-grid { flex: 3; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+        .product-card { background: white; border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .product-img { font-size: 55px; }
+        .product-title { font-size: 16px; font-weight: bold; color: #1e293b; }
+        .product-price { color: #059669; font-weight: bold; font-size: 15px; }
+        .add-btn { background-color: #ea580c; color: white; border: none; padding: 10px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; font-size: 14px; }
+        .add-btn:hover { background-color: #c2410c; }
+        .delete-shop-btn { display: none; background-color: #b91c1c; color: white; border: none; padding: 6px; border-radius: 6px; cursor: pointer; width: 100%; font-size: 12px; margin-top: 5px; }
+        .delete-shop-btn:hover { background-color: #991b1b; }
+        @keyframes pulse {
+            0% { opacity: 0.9; transform: scale(1); }
+            50% { opacity: 1; background: linear-gradient(90deg, #dc2626, #b91c1c); }
+            100% { opacity: 0.9; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- بنر متحرک تخفیف ویژه بالای مغازه -->
+    <div style="background: linear-gradient(90deg, #ef4444, #dc2626); color: white; padding: 10px; text-align: center; font-weight: bold; font-size: 14px; width: 100%; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border-bottom: 2px solid #b91c1c; animation: pulse 2s infinite;">
+        🔥 جشنواره تخفیف‌های طلایی سوپرمارکت سجاد! کد <span style="background: white; color: #dc2626; padding: 2px 6px; border-radius: 4px; margin: 0 4px;">SAJAD</span> را بزنید و ۲۰٪ تخفیف واقعی بگیرید!
+    </div>
+
+    <header style="margin-top: 10px;">
+        <button class="admin-btn" onclick="toggleAdminPanel()">🛠️ ورود مدیریت</button>
+        <button id="theme-btn" style="background-color: #475569; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-right: auto; margin-left: 10px;" onclick="toggleTheme()">🌙 حالت شب</button>
+        <h2>سوپرمارکت آنلاین سجاد</h2>
+    </header>
+
+    <div id="admin-panel" class="admin-panel">
+        <h3>➕ افزودن محصول جدید به مغازه (بخش مدیریت)</h3>
+        <div class="form-group">
+            <select id="p-img">
+                <option value="🍎">🍎 میوه و صیفی‌جات</option>
+                <option value="🧴">🧴 شوینده و بهداشتی</option>
+                <option value="🥛">🥛 لبنیات</option>
+                <option value="🍞">🍞 نان و غلات</option>
+                <option value="🥩">🥩 پروتئینی</option>
+                <option value="🥤">🥤 نوشیدنی</option>
+                <option value="🌾">🌾 برنج و حبوبات</option>
+            </select>
+            <input type="text" id="p-name" placeholder="نام محصول را وارد کنید">
+            <input type="number" id="p-price" placeholder="قیمت به تومان">
+            <button class="save-product-btn" onclick="addNewProduct()">ذخیره محصول</button>
+        </div>
+        <!-- گزارش مالی پنهان که فقط برای مدیر باز می‌شود -->
+        <div style="margin-top: 15px; padding: 10px; background: #d1fae5; border: 1px solid #10b981; border-radius: 8px; color: #065f46;">
+            📊 <strong>گزارش مالی سجاد:</strong> تا این لحظه مجموعاً <strong id="admin-revenue">0</strong> تومان فروش داشته‌اید.
+            <br>
+            <button style="background-color: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px; margin-top: 8px;" onclick="resetShopRevenue()">🔄 صفر کردن و ریست دخل مغازه</button>
+            <button style="background-color: #475569; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px; margin-top: 8px; margin-right: 5px;" onclick="resetEntireShopToFactory()">⚠️ ریست کل انبار به حالت کارخانه</button>
+        </div>
+    </div>
+    <div style="width: 100%; display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; background: white; padding: 12px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+        <strong style="align-self: center; font-size: 14px; margin-left: 5px;">دسته‌بندی مغازه:</strong>
+        <button style="background: #1e293b; color: white; padding: 6px 12px; font-size: 13px; border-radius: 4px; border: none; cursor: pointer;" onclick="filterCategory('همه')">🌐 همه کالاها</button>
+        <button style="background: #64748b; color: white; padding: 6px 12px; font-size: 13px; border-radius: 4px; border: none; cursor: pointer;" onclick="filterCategory('🍎')">🍎 میوه و صیفی‌جات</button>
+        <button style="background: #64748b; color: white; padding: 6px 12px; font-size: 13px; border-radius: 4px; border: none; cursor: pointer;" onclick="filterCategory('🧴')">🧴 شوینده و بهداشتی</button>
+        <button style="background: #64748b; color: white; padding: 6px 12px; font-size: 13px; border-radius: 4px; border: none; cursor: pointer;" onclick="filterCategory('🥛')">🥛 لبنیات</button>
+        <button style="background: #64748b; color: white; padding: 6px 12px; font-size: 13px; border-radius: 4px; border: none; cursor: pointer;" onclick="filterCategory('🍞')">🍞 نان و غلات</button>
+        <button style="background: #64748b; color: white; padding: 6px 12px; font-size: 13px; border-radius: 4px; border: none; cursor: pointer;" onclick="filterCategory('🥩')">🥩 پروتئینی</button>
+        <button style="background: #64748b; color: white; padding: 6px 12px; font-size: 13px; border-radius: 4px; border: none; cursor: pointer;" onclick="filterCategory('🥤')">🥤 نوشیدنی</button>
+        <button style="background: #64748b; color: white; padding: 6px 12px; font-size: 13px; border-radius: 4px; border: none; cursor: pointer;" onclick="filterCategory('🌾')">🌾 برنج و حبوبات</button>
+    </div>
+
+    <!-- کادر جستجوی هوشمند محصولات -->
+    <div style="width: 100%; max-width: 400px; margin: 0 auto 20px auto; display: flex; align-items: center; background: white; padding: 8px 12px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+        <span style="font-size: 16px; margin-left: 8px;">🔍</span>
+        <input type="text" id="search-input" placeholder="نام محصول مورد نظر را جستجو کنید..." style="border: none; outline: none; width: 100%; font-size: 14px; font-family: Tahoma, sans-serif;" oninput="searchProducts()">
+    </div>
+
+    <div class="main-container">
+        <div class="sidebar">
+            <div class="cart-title">🛒 سبد خرید شما</div>
+            <div id="empty-msg" class="cart-empty">سبد خرید شما خالی است.</div>
+            <ul id="cart-list" class="cart-items"></ul>
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span>تعداد کل کالاها:</span>
+                    <span id="total-count">0</span>
+                </div>
+                <div class="summary-row">
+                    <span>قیمت کل:</span>
+                    <strong><span id="total-price">0</span> تومان</strong>
+                </div>
+                <div style="background: white; padding: 5px; border-radius: 4px; margin: 10px 0; display: flex; gap: 5px; align-items: center;">
+                    <input type="text" id="coupon-input" placeholder="کد تخفیف (مثلاً: SAJAD)" style="padding: 6px; border: 1px solid #cbd5e1; border-radius: 4px; flex: 1; font-size: 13px;">
+                    <button style="background: #3b82f6; color: white; padding: 6px 10px; font-weight: bold; border-radius: 4px; border: none; cursor: pointer; margin: 0; font-size: 13px;" onclick="applyDiscount()">اعمال</button>
+                </div>
+                <div id="discount-msg" style="font-size: 12px; color: #10b981; font-weight: bold; margin-bottom: 10px; display: none; text-align: center;"></div>
+                <div style="margin: 10px 0; display: flex; flex-direction: column; gap: 8px;">
+                    <input type="text" id="customer-name" placeholder="👤 نام و نام خانوادگی خریدار" style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; width: 100%;">
+                    <input type="tel" id="customer-phone" placeholder="📞 شماره تماس (مثال: 09123456789)" style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; width: 100%; text-align: right; direction: ltr;">
+                    <textarea id="customer-address" placeholder="🏠 آدرس دقیق محل تحویل یا یادداشت سفارش..." rows="2" style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; width: 100%; font-family: Tahoma, sans-serif; resize: none;"></textarea>
+                </div>
+                <button class="checkout-btn" onclick="checkout()">ثبت سفارش نهایی</button>
+            </div>
+            <div id="invoice-box" style="display: none; margin-top: 20px; padding: 15px; background: #fffbeb; border: 2px dashed #f59e0b; border-radius: 8px;">
+                <h4 style="text-align: center; color: #b45309; margin-bottom: 10px;">🧾 رسید خرید سوپرمارکت سجاد</h4>
+                <div id="invoice-details" style="font-size: 13px; line-height: 2;"></div>
+                <button style="background: #ea580c; color: white; width: 100%; margin-top: 10px; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; border: none;" onclick="downloadInvoice()">📥 دانلود فایل متنی فاکتور</button>
+                <button style="background: #10b981; color: white; width: 100%; margin-top: 5px; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; border: none;" onclick="shareOnWhatsApp()">📋 کپی متن فاکتور جهت ارسال به پیک</button>
+            </div>
+        </div>
+        <div id="products-grid" class="products-grid"></div>
+    </div>
+    <script>
+        let cart = [];
+        let isAdminLoggedIn = false;
+        let isDiscountApplied = false;
+        let currentCategory = 'همه';
+        let isDarkMode = false;
+
+        let totalShopRevenue = parseInt(localStorage.getItem('sajjad_shop_revenue')) || 0;
+
+        function saveRevenueToStorage() { 
+            localStorage.setItem('sajjad_shop_revenue', totalShopRevenue); 
+        }
+
+        let defaultProducts = [
+            { id: "main-prod-1", img: "🌾", name: "برنج ایرانی", price: 950000, count: 10, unit: "کیلوگرم" },
+            { id: "main-prod-2", img: "🧴", name: "روغن مایع", price: 65000, count: 5, unit: "عدد" },
+            { id: "main-prod-3", img: "🥛", name: "شیر کاکائو", price: 35000, count: 12, unit: "پاکت" }
+        ];
+
+        let shopProducts = JSON.parse(localStorage.getItem('sajjad_shop_products')) || defaultProducts;
+
+        function saveShopToStorage() { 
+            localStorage.setItem('sajjad_shop_products', JSON.stringify(shopProducts)); 
+        }
+
+        function playCashRegisterSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(987.77, ctx.currentTime);
+                osc.frequency.setValueAtTime(1318.51, ctx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.start(); osc.stop(ctx.currentTime + 0.35);
+            } catch (e) { console.log("صدا قفل است"); }
+        }
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            const btn = document.getElementById('theme-btn');
+            const sidebar = document.querySelector('.sidebar');
+            const cards = document.querySelectorAll('.product-card');
+            const adminPanel = document.getElementById('admin-panel');
+            if (isDarkMode) {
+                document.body.style.backgroundColor = "#0f172a"; document.body.style.color = "#f8fafc";
+                if(sidebar) sidebar.style.backgroundColor = "#1e293b"; if(adminPanel) adminPanel.style.backgroundColor = "#1e293b";
+                cards.forEach(card => { card.style.backgroundColor = "#1e293b"; const title = card.querySelector('.product-title'); if(title) title.style.color = "#f8fafc"; });
+                btn.innerText = "☀️ حالت روز"; btn.style.backgroundColor = "#f59e0b";
+            } else {
+                document.body.style.backgroundColor = "#f4f6f8"; document.body.style.color = "#333";
+                if(sidebar) sidebar.style.backgroundColor = "white"; if(adminPanel) adminPanel.style.backgroundColor = "#e2e8f0";
+                cards.forEach(card => { card.style.backgroundColor = "white"; const title = card.querySelector('.product-title'); if(title) title.style.color = "#1e293b"; });
+                btn.innerText = "🌙 حالت شب"; btn.style.backgroundColor = "#475569";
+            }
+        }
+
+        function toggleAdminPanel() {
+            const panel = document.getElementById('admin-panel');
+            const deleteButtons = document.querySelectorAll('.delete-shop-btn');
+            if (document.getElementById('invoice-box')) { document.getElementById('invoice-box').style.display = 'none'; }
+            if (!isAdminLoggedIn) {
+                let password = prompt("🔑 رمز عبور مدیریت:");
+                if (password === "1234") {
+                    isAdminLoggedIn = true; panel.style.display = 'block';
+                    deleteButtons.forEach(btn => btn.style.display = 'block');
+                    alert("🔓 وارد شدید!"); checkLowStockAlerts();
+                } else { alert("❌ رمز اشتباه است!"); }
+            } else {
+                isAdminLoggedIn = false; panel.style.display = 'none';
+                deleteButtons.forEach(btn => btn.style.display = 'none');
+            }
+            updateShopProductsUI();
+        }
+
+        function checkLowStockAlerts() {
+            let lowStockItems = [];
+            shopProducts.forEach(p => { if (p.count <= 2) { lowStockItems.push(`⚠️ محصول "${p.name}" رو به اتمام است! (انبار: ${p.count} عدد)`); } });
+            if (lowStockItems.length > 0 && isAdminLoggedIn) { alert("🔔 هشدار انبار:\n\n" + lowStockItems.join("\n")); }
+        }
+        function addNewProduct() {
+            const img = document.getElementById('p-img').value;
+            const name = document.getElementById('p-name').value.trim();
+            const price = parseInt(document.getElementById('p-price').value);
+            const stockCount = parseInt(prompt("📦 تعداد موجودی اولیه انبار چقدر است؟") || "10");
+            if (!name || !price || isNaN(price) || isNaN(stockCount)) { alert("مشخصات ناقص است!"); return; }
+            const newId = 'prod-' + Date.now();
+            shopProducts.push({ id: newId, img: img, name: name, price: price, count: stockCount, unit: "عدد" });
+            saveShopToStorage(); updateShopProductsUI();
+            document.getElementById('p-name').value = ''; document.getElementById('p-price').value = '';
+        }
+
+        function removeProductFromShop(id) {
+            shopProducts = shopProducts.filter(p => p.id !== id);
+            saveShopToStorage(); updateShopProductsUI();
+        }
+
+        function editProductPrice(id) {
+            let product = shopProducts.find(p => p.id === id); if (!product) return;
+            let newPrice = parseInt(prompt(`💰 قیمت جدید ${product.name} را وارد کنید:`, product.price));
+            if (isNaN(newPrice) || newPrice <= 0) { alert("❌ قیمت نامعتبر!"); return; }
+            product.price = newPrice; saveShopToStorage(); updateShopProductsUI();
+        }
+
+        function restockProduct(id) {
+            let product = shopProducts.find(p => p.id === id); if (!product) return;
+            let newCount = parseInt(prompt(`📦 موجودی جدید ${product.name} را وارد کنید:`, product.count));
+            if (isNaN(newCount) || newCount < 0) { alert("❌ تعداد نامعتبر!"); return; }
+            product.count = newCount; saveShopToStorage(); updateShopProductsUI();
+        }
+
+        function resetShopRevenue() {
+            let confirmReset = confirm("⚠️ دخل صفر شود؟");
+            if (confirmReset) { totalShopRevenue = 0; saveRevenueToStorage(); document.getElementById('admin-revenue').innerText = "0"; }
+        }
+
+        function resetEntireShopToFactory() {
+            let confirmReset = confirm("⚠️ ریست کارخانه؟");
+            if (confirmReset) { localStorage.removeItem('sajjad_shop_products'); location.reload(); }
+        }
+
+        function filterCategory(categoryName) { currentCategory = categoryName; updateShopProductsUI(); }
+        function searchProducts() { updateShopProductsUI(); }
+        function updateShopProductsUI() {
+            const grid = document.getElementById('products-grid'); if (!grid) return;
+            grid.innerHTML = '';
+            const searchQuery = document.getElementById('search-input') ? document.getElementById('search-input').value.trim() : '';
+
+            shopProducts.forEach(product => {
+                const matchesCategory = (currentCategory === 'همه' || product.img === currentCategory);
+                const matchesSearch = product.name.includes(searchQuery);
+
+                if (matchesCategory && matchesSearch) {
+                    const card = document.createElement('div'); card.className = 'product-card';
+                    let displayStyle = isAdminLoggedIn ? 'block' : 'none';
+                    if (!product.unit) { product.unit = "عدد"; }
+                    let stockText = product.count > 0 ? `موجود در انبار: ${product.count} ${product.unit}` : `<span style="color:red; font-weight:bold;">❌ ناموجود</span>`;
+                    
+                    card.innerHTML = `<div class="product-img">${product.img}</div><div class="product-title">${product.name}</div><div style="font-size:12px; color:#6b7280; margin-bottom:2px;">${stockText}</div><div class="product-price">${product.price.toLocaleString()} تومان</div><button class="add-btn" ${product.count <= 0 ? 'disabled style="background:#cbd5e1; cursor:not-allowed;"' : ''} onclick="addToCart('${product.name}', ${product.price})">افزودن به سبد</button><button class="delete-shop-btn" style="display: ${displayStyle};" onclick="removeProductFromShop('${product.id}')">❌ حذف</button><button class="add-btn" style="display: ${displayStyle}; background-color: #2563eb; margin-top: 5px; font-size: 12px; padding: 6px; width:100%; border-radius:6px; border:none; color:white; font-weight:bold; cursor:pointer;" onclick="restockProduct('${product.id}')">📦 شارژ انبار</button><button class="add-btn" style="display: ${displayStyle}; background-color: #10b981; margin-top: 5px; font-size: 12px; padding: 6px; width:100%; border-radius:6px; border:none; color:white; font-weight:bold; cursor:pointer;" onclick="editProductPrice('${product.id}')">💰 ویرایش قیمت</button>`;
+                    grid.appendChild(card);
+                }
+            });
+            if (isDarkMode) {
+                const sidebar = document.querySelector('.sidebar'); const adminPanel = document.getElementById('admin-panel'); const cards = document.querySelectorAll('.product-card');
+                if(sidebar) sidebar.style.backgroundColor = "#1e293b"; if(adminPanel) adminPanel.style.backgroundColor = "#1e293b";
+                cards.forEach(card => { card.style.backgroundColor = "#1e293b"; const title = card.querySelector('.product-title'); if(title) title.style.color = "#f8fafc"; });
+            }
+        }
+
+        function addToCart(name, price) {
+            playCashRegisterSound();
+            let shopProd = shopProducts.find(p => p.name === name); if (!shopProd) return;
+            let foundInCart = cart.find(item => item.name === name);
+            let currentCartCount = foundInCart ? foundInCart.count : 0;
+            if (currentCartCount >= shopProd.count) { alert(`⚠️ موجودی انبار تمام شد!`); return; }
+            if (foundInCart) { foundInCart.count++; } else { cart.push({ name: name, price: price, count: 1 }); }
+            updateCartUI();
+        }
+        function changeCount(name, amount) {
+            let foundInCart = cart.find(item => item.name === name);
+            let shopProd = shopProducts.find(p => p.name === name);
+            if (foundInCart && shopProd) {
+                if (amount > 0 && foundInCart.count >= shopProd.count) { alert(`⚠️ سقف انبار!`); return; }
+                foundInCart.count += amount; if (foundInCart.count <= 0) { cart = cart.filter(item => item.name !== name); }
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const cartList = document.getElementById('cart-list'); const emptyMsg = document.getElementById('empty-msg');
+            const totalCount = document.getElementById('total-count'); const totalPrice = document.getElementById('total-price');
+            cartList.innerHTML = ''; emptyMsg.style.display = (cart.length === 0) ? 'block' : 'none';
+            let count = 0, total = 0;
+            cart.forEach(item => {
+                count += item.count; total += (item.price * item.count);
+                const li = document.createElement('li'); li.className = 'cart-item';
+                li.innerHTML = `<div><strong>${item.name}</strong> (${item.count} عدد)</div><div class="cart-actions"><button class="action-btn btn-plus" onclick="changeCount('${item.name}', 1)">+</button><button class="action-btn btn-minus" onclick="changeCount('${item.name}', -1)">-</button></div>`;
+                cartList.appendChild(li);
+            });
+            totalCount.innerText = count; totalPrice.innerText = total.toLocaleString();
+        }
+
+        function applyDiscount() {
+            const code = document.getElementById('coupon-input').value.trim(); const msg = document.getElementById('discount-msg');
+            if (cart.length === 0) { alert("سبد خالی است!"); return; }
+            if (code === "SAJAD") { isDiscountApplied = true; msg.innerText = "🎁 تخفیف ویژه ۲۰٪ اعمال شد!"; msg.style.display = "block"; } else { alert("❌ کد اشتباه!"); }
+        }
+
+        function checkout() {
+            if (cart.length === 0) { alert("سبد خرید خالی است!"); return; }
+            const custName = document.getElementById('customer-name').value.trim();
+            const custPhone = document.getElementById('customer-phone').value.trim();
+            const custAddress = document.getElementById('customer-address').value.trim();
+            if (!custName || !custPhone || !custAddress) { alert("⚠️ لطفا اطلاعات را کامل کنید!"); return; }
+
+            const invoiceBox = document.getElementById('invoice-box'); const invoiceDetails = document.getElementById('invoice-details');
+            const dateShamsi = new Date().toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+            let total = 0;
+            let detailsHtml = `<strong>تاریخ:</strong> ${dateShamsi}<br><strong>خریدار:</strong> ${custName} | <strong>تلفن:</strong> ${custPhone}<br><strong>آدرس:</strong> ${custAddress}<br><hr>`;
+            cart.forEach(item => {
+                let itemTotal = item.price * item.count; total += itemTotal;
+                detailsHtml += `🔹 ${item.name} (${item.count} عدد) : ${itemTotal.toLocaleString()} تومان<br>`;
+                let shopProd = shopProducts.find(p => p.name === item.name); if (shopProd) { shopProd.count -= item.count; }
+            });
+            saveShopToStorage(); updateShopProductsUI();
+            let finalTotal = total;
+            if (isDiscountApplied) { let discountAmount = total * 0.20; finalTotal = total - discountAmount; detailsHtml += `<br><span style="color:#10b981;">🎁 تخفیف ویژه: ${discountAmount.toLocaleString()} تومان کسر شد</span>`; }
+            detailsHtml += `<hr><strong>مبلغ نهایی:</strong> ${finalTotal.toLocaleString()} تومان`;
+            invoiceDetails.innerHTML = detailsHtml; invoiceBox.style.display = 'block';
+            totalShopRevenue += finalTotal; if (document.getElementById('admin-revenue')) { document.getElementById('admin-revenue').innerText = totalShopRevenue.toLocaleString(); }
+            saveRevenueToStorage(); alert(`🎉 سفارش ثبت شد!`); checkLowStockAlerts();
+            isDiscountApplied = false; document.getElementById('coupon-input').value = '';
+            document.getElementById('customer-name').value = ''; document.getElementById('customer-phone').value = ''; document.getElementById('customer-address').value = '';
+            if (document.getElementById('discount-msg')) { document.getElementById('discount-msg').style.display = 'none'; }
+            cart = []; updateCartUI();
+        }
+
+        function shareOnWhatsApp() {
+            const detailsText = document.getElementById('invoice-details').innerText; if (!detailsText) { alert("فاکتوری برای کپی وجود ندارد!"); return; }
+            let cleanText = "🧾 فاکتور خرید سوپرمارکت سجاد 🧾\n\n" + detailsText;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(cleanText).then(function() { alert("📋 فاکتور کپی شد! حالا آن را در واتساپ یا ایتا پیست کنید."); }).catch(function() { runMobileCopy(cleanText); });
+            } else { runMobileCopy(cleanText); }
+        }
+
+        function runMobileCopy(text) {
+            const tempInput = document.createElement("textarea"); tempInput.value = text; document.body.appendChild(tempInput); tempInput.select(); tempInput.setSelectionRange(0, 99999); document.execCommand("copy"); document.body.removeChild(tempInput);
+            alert("📋 فاکتور کپی شد! حالا آن را در ایتا یا واتساپ پیست کنید.");
+        }
+
+        function downloadInvoice() {
+            const detailsText = document.getElementById('invoice-details').innerText; if (!detailsText) { alert("فاکتوری نیست!"); return; }
+            const blob = new Blob(["\uFEFF===================================\n      سوپرمارکت آنلاین سجاد       \n===================================\n\n" + detailsText + "\n\n===================================\n"], { type: "text/plain;charset=utf-8" });
+            const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = "Factor_Sajjad_Shop.txt";
+            document.body.appendChild(link); link.click(); document.body.removeChild(link);
+        }
+
+        window.onload = function() {
+            shopProducts.forEach(product => {
+                if (product.name.includes("برنج")) product.unit = "کیلوگرم";
+                else if (product.name.includes("شیر")) product.unit = "پاکت";
+                else if (product.name.includes("روغن")) product.unit = "عدد";
+            });
+            saveShopToStorage();
+            updateShopProductsUI();
+            if (document.getElementById('admin-revenue')) { document.getElementById('admin-revenue').innerText = totalShopRevenue.toLocaleString(); }
+            if (document.getElementById('invoice-box')) { document.getElementById('invoice-box').style.display = 'none'; }
+        };
+    </script>
+</body>
+</html>
